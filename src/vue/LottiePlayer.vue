@@ -31,6 +31,8 @@ export interface LottiePlayerProps {
 	loop?: LoopConfig;
 	direction?: PlayDirection;
 	autoplay?: boolean;
+	initialFrame?: number;
+	segment?: readonly [number, number] | null;
 	fitzModifier?: FitzModifier;
 	layerColorReplacements?: LayerColorReplacementInput[];
 	quality?: Partial<RenderQuality>;
@@ -87,6 +89,8 @@ function mount(): void {
 		loop: props.loop,
 		direction: props.direction,
 		autoplay: props.autoplay,
+		initialFrame: props.initialFrame,
+		segment: props.segment,
 		fitzModifier: props.fitzModifier,
 		layerColorReplacements: props.layerColorReplacements,
 		quality: props.quality,

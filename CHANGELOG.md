@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.2.0
+## 0.3.0
+
+- Add frame-range playback without touching the Rust/WASM core (it already renders any float frame): `play(from, to)`, `setSegment()` / `clearSegment()`, `goToAndPlay()` / `goToAndStop()`, plus `initialFrame` and `segment` config wired through the worker to the playback clock. Segment-aware looping, stop, and completion stay inside the bounds across the core, vanilla, React, Solid, Vue, Svelte, and Web Component (`initial-frame` attribute) adapters.
+- Update JavaScript dependencies with `ncu -u`. Check the engine submodule against upstream `main`; it remains at `92df98dc209bc39b1e567ec74a8c86a0af5239de`.
 
 - Remove the ineffective player-level `workerCount` option from every adapter and the Web Component `worker-count` attribute. Use shared pool configuration or an explicitly shared `pool` instead.
 - Make `initializeTLottie({ workerCount })` resize and warm the shared pool subsequent players actually use, including explicitly supplied pools.

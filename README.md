@@ -191,10 +191,15 @@ It renders the given frame with tlottie's own wasm renderer (same one the librar
 Every adapter exposes the underlying `TLottie` instance (via `lottieRefCallback` in React/Solid/Svelte, `ref`+`defineExpose` in Vue, or the `.tlottie` property on the custom element / vanilla handle):
 
 ```ts
-tlottie.play();
+tlottie.play(); // resume (restarts inside the segment after completion)
+tlottie.play(10, 40); // play only frames 10–40 (inclusive)
 tlottie.pause();
 tlottie.stop();
 tlottie.seek(30);
+tlottie.setSegment([10, 40]); // or setSegment(10, 40); restrict playback without playing
+tlottie.clearSegment(); // back to the full animation
+tlottie.goToAndPlay(30); // seek + resume, segment untouched
+tlottie.goToAndStop(30); // seek + hold
 tlottie.setSpeed(1.5);
 tlottie.setLoop(true); // or a number of loop repetitions, or false
 tlottie.setDirection(-1); // 1 | -1
@@ -212,6 +217,8 @@ tlottie.on("load" | "play" | "pause" | "stop" | "frame" | "loopComplete" | "comp
 | `loop`              | `boolean \| number`                         | `true` = forever, `number` = play that many times.                                           |
 | `direction`         | `1 \| -1`                                   |                                                                                               |
 | `autoplay`          | `boolean`                                   | Default `true`.                                                                              |
+| `initialFrame`      | `number`                                    | Start frame. Default `0` (last frame when `direction` is `-1`).                              |
+| `segment`           | `[number, number] \| null`                  | Inclusive playback bounds. `play(from, to)` / `setSegment()` change it live.                 |
 | `fitzModifier`      | `FitzModifier`                              | Telegram Fitzpatrick skin-tone variant. Parse-time only — changing it recreates the instance. |
 | `layerColorReplacements` | `{ layerNamePrefix, color }[]`          | Recolors layers by name prefix. Parse-time only.                                             |
 | `quality`           | `{ antialias?, curveTolerance? }`           | Render quality knobs.                                                                        |

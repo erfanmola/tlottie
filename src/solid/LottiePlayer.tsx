@@ -37,6 +37,8 @@ const CONFIG_KEYS = [
 	"loop",
 	"direction",
 	"autoplay",
+	"initialFrame",
+	"segment",
 	"fitzModifier",
 	"layerColorReplacements",
 	"quality",

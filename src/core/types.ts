@@ -67,6 +67,8 @@ export interface PlayerEngineConfig {
 	direction?: PlayDirection;
 	autoplay?: boolean;
 	initialFrame?: number;
+	/** Inclusive [min, max] frame bounds restricting playback. Null/undefined sides mean animation extent. */
+	segment?: readonly [number, number] | null;
 }
 
 /** Data source for an animation: a URL to fetch, or already-loaded bytes/JSON text. */
@@ -80,6 +82,10 @@ export interface TLottiePlaybackConfig {
 	loop?: LoopConfig;
 	direction?: PlayDirection;
 	autoplay?: boolean;
+	/** Frame the playhead starts on. Defaults to 0 (or the last frame when direction is -1). */
+	initialFrame?: number;
+	/** Inclusive [min, max] frame bounds restricting playback. Playback, looping, stop() and play() restarts stay inside it; seek() stays free. */
+	segment?: readonly [number, number] | null;
 }
 
 export interface TLottieColorConfig {

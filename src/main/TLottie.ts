@@ -123,8 +123,8 @@ export class TLottie {
 		this.listeners.get(event)?.delete(cb);
 	}
 
-	play(): void {
-		this.send({ type: "control", id: this.id, action: "play" });
+	play(from?: number, to?: number): void {
+		this.send({ type: "control", id: this.id, action: "play", from, to });
 	}
 
 	pause(): void {
@@ -137,6 +137,38 @@ export class TLottie {
 
 	seek(frame: number): void {
 		this.send({ type: "tweak", id: this.id, action: "seek", value: frame });
+	}
+
+	/** Restricts playback to an inclusive [min, max] range and renders its start. Pass null to remove the restriction. */
+	setSegment(segment: readonly [number, number] | null): void;
+	setSegment(min: number, max: number): void;
+	setSegment(
+		minOrSegment: number | readonly [number, number] | null,
+		max?: number,
+	): void {
+		const value =
+			minOrSegment === null
+				? null
+				: Array.isArray(minOrSegment)
+					? (minOrSegment as readonly [number, number])
+					: ([minOrSegment, max ?? minOrSegment] as readonly [number, number]);
+		this.send({ type: "tweak", id: this.id, action: "segment", value });
+	}
+
+	clearSegment(): void {
+		this.send({ type: "tweak", id: this.id, action: "segment", value: null });
+	}
+
+	/** seek() + play(): jumps to `frame` and resumes, without touching the segment. */
+	goToAndPlay(frame: number): void {
+		this.seek(frame);
+		this.play();
+	}
+
+	/** seek() + pause(): jumps to `frame` and holds it. */
+	goToAndStop(frame: number): void {
+		this.seek(frame);
+		this.pause();
 	}
 
 	setSpeed(speed: number): void {
@@ -256,6 +288,8 @@ export class TLottie {
 				loop: this.config.loop,
 				direction: this.config.direction,
 				autoplay: this.config.autoplay,
+				initialFrame: this.config.initialFrame,
+				segment: this.config.segment ?? null,
 				fitzModifier: this.config.fitzModifier,
 				layerColorReplacements: this.config.layerColorReplacements,
 				quality: this.config.quality,

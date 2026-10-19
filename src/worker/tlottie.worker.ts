@@ -102,6 +102,8 @@ class WorkerAnimation {
 			loop: config.loop,
 			direction: config.direction,
 			autoplay: config.autoplay,
+			initialFrame: config.initialFrame,
+			segment: config.segment ?? null,
 		});
 
 		for (const event of [
@@ -139,8 +141,9 @@ class WorkerAnimation {
 		if (this.engine.state === "playing") this.ensureLoopRunning();
 	}
 
-	play(): void {
-		this.engine.play();
+	play(from?: number, to?: number): void {
+		this.engine.play(from, to);
+		if (from !== undefined || to !== undefined) this.draw();
 	}
 
 	pause(): void {
@@ -154,6 +157,12 @@ class WorkerAnimation {
 
 	seek(frame: number): void {
 		this.engine.seek(frame);
+		this.draw();
+	}
+
+	setSegment(segment: readonly [number, number] | null): void {
+		if (segment === null) this.engine.clearSegment();
+		else this.engine.setSegment(segment[0], segment[1]);
 		this.draw();
 	}
 
@@ -287,7 +296,7 @@ ctx.onmessage = (ev: MessageEvent<MainToWorkerMessage>) => {
 		case "control": {
 			const anim = animations.get(msg.id);
 			if (!anim) break;
-			if (msg.action === "play") anim.play();
+			if (msg.action === "play") anim.play(msg.from, msg.to);
 			else if (msg.action === "pause") anim.pause();
 			else if (msg.action === "stop") anim.stop();
 			else if (msg.action === "destroy") {
@@ -303,6 +312,7 @@ ctx.onmessage = (ev: MessageEvent<MainToWorkerMessage>) => {
 			else if (msg.action === "loop") anim.setLoop(msg.value);
 			else if (msg.action === "direction") anim.setDirection(msg.value);
 			else if (msg.action === "seek") anim.seek(msg.value);
+			else if (msg.action === "segment") anim.setSegment(msg.value);
 			break;
 		}
 		case "recolor":

@@ -11,6 +11,7 @@ const OBSERVED_ATTRIBUTES = [
 	"loop",
 	"autoplay",
 	"direction",
+	"initial-frame",
 	"outline",
 	"fitz",
 	"play-on-click",
@@ -95,6 +96,7 @@ export class TLottiePlayerElement extends HTMLElement {
 		this.unmount();
 		const fitzAttr = this.getAttribute("fitz");
 		const speedAttr = this.getAttribute("speed");
+		const initialFrameAttr = this.getAttribute("initial-frame");
 
 		this.handle = createTLottiePlayer(this, {
 			src: this.getAttribute("src") ?? undefined,
@@ -109,6 +111,10 @@ export class TLottiePlayerElement extends HTMLElement {
 			autoplay: this.hasAttribute("autoplay")
 				? this.getAttribute("autoplay") !== "false"
 				: true,
+			initialFrame:
+				initialFrameAttr !== null && Number.isFinite(Number(initialFrameAttr))
+					? Number(initialFrameAttr)
+					: undefined,
 			fitzModifier:
 				fitzAttr !== null ? (Number(fitzAttr) as FitzModifier) : undefined,
 			playOnClick: this.hasAttribute("play-on-click"),

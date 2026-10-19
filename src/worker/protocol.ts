@@ -22,6 +22,8 @@ export interface WorkerInitConfig {
 	loop?: LoopConfig;
 	direction?: PlayDirection;
 	autoplay?: boolean;
+	initialFrame?: number;
+	segment?: readonly [number, number] | null;
 	fitzModifier?: FitzModifier;
 	layerColorReplacements?: LayerColorReplacementInput[];
 	quality?: Partial<RenderQuality>;
@@ -39,11 +41,20 @@ export type MainToWorkerMessage =
 			type: "control";
 			id: string;
 			action: "play" | "pause" | "stop" | "destroy";
+			/** Optional inclusive segment bounds for play(): setting either seeks to the segment start and plays it. */
+			from?: number;
+			to?: number;
 	  }
 	| { type: "tweak"; id: string; action: "speed"; value: number }
 	| { type: "tweak"; id: string; action: "loop"; value: LoopConfig }
 	| { type: "tweak"; id: string; action: "direction"; value: PlayDirection }
 	| { type: "tweak"; id: string; action: "seek"; value: number }
+	| {
+			type: "tweak";
+			id: string;
+			action: "segment";
+			value: readonly [number, number] | null;
+	  }
 	| {
 			type: "recolor";
 			id: string;
