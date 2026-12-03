@@ -1,13 +1,11 @@
+import type { JSX } from "@solidjs/web";
 import {
-	type ComponentProps,
 	createEffect,
 	createMemo,
 	createSignal,
-	type JSX,
-	on,
+	omit,
 	onCleanup,
 	Show,
-	splitProps,
 } from "solid-js";
 import "../style/shimmer.scss";
 import { buildShimmerMaskStyle } from "../main/shimmer.ts";
@@ -19,7 +17,7 @@ import {
 
 export interface LottiePlayerProps
 	extends Omit<TLottieConfig, "canvas">,
-		Omit<ComponentProps<"div">, "onLoad" | "onError"> {
+		Omit<JSX.HTMLAttributes<HTMLDivElement>, "onLoad" | "onError"> {
 	/** Raw SVG string used as a loading/error skeleton via CSS mask-image. */
 	outline?: string;
 	/** When set, clicking the canvas calls `play()` — mainly useful for non-looping animations that should replay on click after completing. */
@@ -55,13 +53,28 @@ const OWN_KEYS = [
 	"onComplete",
 	"lottieRefCallback",
 	"class",
-	"classList",
 ] as const;
 
 export function LottiePlayer(props: LottiePlayerProps): JSX.Element {
-	const [config, own, rest] = splitProps(props, CONFIG_KEYS, OWN_KEYS);
-	const [loaded, setLoaded] = createSignal(false);
-	const [errored, setErrored] = createSignal(false);
+	const rest = omit(props, ...CONFIG_KEYS, ...OWN_KEYS);
+	const own = props;
+	// Live view over the config props; reads are tracked per key.
+	const config = new Proxy(
+		{} as Record<(typeof CONFIG_KEYS)[number], unknown>,
+		{
+			get: (_t, key) => (props as Record<PropertyKey, unknown>)[key],
+		},
+	) as Pick<LottiePlayerProps, (typeof CONFIG_KEYS)[number]>;
+	const snapshotConfig = (): Omit<TLottieConfig, "canvas"> => {
+		const out: Record<string, unknown> = {};
+		for (const key of CONFIG_KEYS) {
+			const value = config[key];
+			if (value !== undefined) out[key] = value;
+		}
+		return out as Omit<TLottieConfig, "canvas">;
+	};
+	const [loaded, setLoaded] = createSignal(false, { ownedWrite: true });
+	const [errored, setErrored] = createSignal(false, { ownedWrite: true });
 
 	// transferControlToOffscreen() can only run once per canvas element ever
 	// — <Show keyed> tears down and remounts its children (a fresh <canvas>,
@@ -81,91 +94,80 @@ export function LottiePlayer(props: LottiePlayerProps): JSX.Element {
 		own.outline ? buildShimmerMaskStyle(own.outline) : null;
 
 	return (
-		<div
-			class={own.class ? `tlottie-player ${own.class}` : "tlottie-player"}
-			classList={own.classList}
-			{...rest}
-		>
+		<div class={["tlottie-player", own.class]} {...rest}>
 			<Show when={sourceKey()} keyed>
 				{(_key) => {
 					let canvasEl!: HTMLCanvasElement;
 					let tlottie: TLottie | null = null;
 
+					const handleLoad = (payload: TLottieEventPayload) => {
+						setLoaded(true);
+						setErrored(false);
+						own.onLoad?.(payload);
+					};
+					const handleError = (payload: TLottieEventPayload) => {
+						setErrored(true);
+						own.onError?.(payload);
+					};
+					const handleComplete = (payload: TLottieEventPayload) =>
+						own.onComplete?.(payload);
+
+					// onCleanup is forbidden in ref callbacks in Solid 2; register here.
+					onCleanup(() => {
+						tlottie?.off("load", handleLoad);
+						tlottie?.off("error", handleError);
+						tlottie?.off("complete", handleComplete);
+						own.lottieRefCallback?.(null);
+						tlottie?.destroy();
+						tlottie = null;
+					});
+
 					const attach = (el: HTMLCanvasElement) => {
 						canvasEl = el;
 						setLoaded(false);
 						setErrored(false);
-						tlottie = new TLottie({ canvas: canvasEl, ...config });
+						tlottie = new TLottie({ canvas: canvasEl, ...snapshotConfig() });
 						own.lottieRefCallback?.(tlottie);
-
-						const handleLoad = (payload: TLottieEventPayload) => {
-							setLoaded(true);
-							setErrored(false);
-							own.onLoad?.(payload);
-						};
-						const handleError = (payload: TLottieEventPayload) => {
-							setErrored(true);
-							own.onError?.(payload);
-						};
-						const handleComplete = (payload: TLottieEventPayload) =>
-							own.onComplete?.(payload);
 						tlottie.on("load", handleLoad);
 						tlottie.on("error", handleError);
 						tlottie.on("complete", handleComplete);
-
-						onCleanup(() => {
-							tlottie?.off("load", handleLoad);
-							tlottie?.off("error", handleError);
-							tlottie?.off("complete", handleComplete);
-							own.lottieRefCallback?.(null);
-							tlottie?.destroy();
-							tlottie = null;
-						});
 					};
 
 					// Playback tweaks apply live instead of tearing down and re-fetching.
 					createEffect(
-						on(
-							() => config.speed,
-							(speed) => {
-								if (speed !== undefined) tlottie?.setSpeed(speed);
-							},
-							{ defer: true },
-						),
+						() => config.speed,
+						(speed) => {
+							if (speed !== undefined) tlottie?.setSpeed(speed);
+						},
+						{ defer: true },
 					);
 					createEffect(
-						on(
-							() => config.loop,
-							(loop) => {
-								if (loop !== undefined) tlottie?.setLoop(loop);
-							},
-							{ defer: true },
-						),
+						() => config.loop,
+						(loop) => {
+							if (loop !== undefined) tlottie?.setLoop(loop);
+						},
+						{ defer: true },
 					);
 					createEffect(
-						on(
-							() => config.direction,
-							(direction) => {
-								if (direction !== undefined) tlottie?.setDirection(direction);
-							},
-							{ defer: true },
-						),
+						() => config.direction,
+						(direction) => {
+							if (direction !== undefined) tlottie?.setDirection(direction);
+						},
+						{ defer: true },
 					);
 					createEffect(
-						on(
-							() => config.fitzModifier,
-							(fitzModifier) => {
-								if (fitzModifier !== undefined)
-									tlottie?.setFitzModifier(fitzModifier);
-							},
-							{ defer: true },
-						),
+						() => config.fitzModifier,
+						(fitzModifier) => {
+							if (fitzModifier !== undefined)
+								tlottie?.setFitzModifier(fitzModifier);
+						},
+						{ defer: true },
 					);
 
 					return (
 						<canvas
 							ref={attach}
-							classList={{ "tlottie-ready": loaded() }}
+							class={{ "tlottie-ready": loaded() }}
 							onClick={own.playOnClick ? () => tlottie?.play() : undefined}
 						/>
 					);
@@ -174,8 +176,10 @@ export function LottiePlayer(props: LottiePlayerProps): JSX.Element {
 			<Show when={own.outline}>
 				{(_outline) => (
 					<div
-						class="tlottie-shimmer"
-						classList={{ "tlottie-hidden": loaded() && !errored() }}
+						class={[
+							"tlottie-shimmer",
+							{ "tlottie-hidden": loaded() && !errored() },
+						]}
 						style={{
 							"mask-image": shimmerStyle()?.maskImage,
 							"-webkit-mask-image": shimmerStyle()?.WebkitMaskImage,

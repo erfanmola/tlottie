@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- **Breaking:** Solid adapter targets Solid 2 (`solid-js@^2`, `@solidjs/web@^2`); Solid 1 is no longer supported. Build and demo use `@solidjs/vite-plugin`.
+- Update engine submodule to tlottie v1.0.7 and rebuild WASM. Fix an upstream `wasm.rs` compile error (`WasmLayerColorReplacement` -> `LayerColorReplacementAbi`).
+- Update all JavaScript dependencies with `ncu -u`.
+
 ## 0.3.0
 
 - Add frame-range playback without touching the Rust/WASM core (it already renders any float frame): `play(from, to)`, `setSegment()` / `clearSegment()`, `goToAndPlay()` / `goToAndStop()`, plus `initialFrame` and `segment` config wired through the worker to the playback clock. Segment-aware looping, stop, and completion stay inside the bounds across the core, vanilla, React, Solid, Vue, Svelte, and Web Component (`initial-frame` attribute) adapters.

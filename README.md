@@ -20,7 +20,7 @@ bun add tlottie
 # or: npm install tlottie / pnpm add tlottie / yarn add tlottie
 ```
 
-Framework peer dependencies (`react`, `solid-js`, `vue`, `svelte`) are optional — only install the one matching the adapter you use.
+Framework peer dependencies (`react`, `solid-js` + `@solidjs/web`, `vue`, `svelte`) are optional — only install the one matching the adapter you use.
 The Svelte adapter requires **Svelte 5**; its compiled runtime is incompatible with Svelte 4.
 
 For Vite projects, read the [Vite configuration](#vite-configuration) below before starting the dev server.

@@ -2,7 +2,7 @@
 	"extends": "./tsconfig.json",
 	"compilerOptions": {
 		"jsx": "preserve",
-		"jsxImportSource": "solid-js"
+		"jsxImportSource": "@solidjs/web"
 	},
 	"exclude": ["src/react", "src/vue", "src/svelte", "src/worker/tlottie.worker.ts"],
 	"include": ["src/solid"]

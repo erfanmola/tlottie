@@ -1,6 +1,6 @@
 import { defineConfig } from "vite";
 import dts from "vite-plugin-dts";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 import { fixDtsExtensionsPlugin, sharedCorePlugin } from "./vite.shared.ts";
 
 export default defineConfig({
@@ -15,7 +15,7 @@ export default defineConfig({
 			fileName: () => "index.js",
 		},
 		rollupOptions: {
-			external: ["solid-js", "solid-js/web", "solid-js/store"],
+			external: ["solid-js", "@solidjs/web"],
 		},
 	},
 	plugins: [

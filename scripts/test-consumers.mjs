@@ -77,7 +77,7 @@ try {
 					"@types/react-dom",
 				],
 				vue: ["vue", "@vitejs/plugin-vue"],
-				solid: ["solid-js", "vite-plugin-solid"],
+				solid: ["solid-js", "@solidjs/web", "@solidjs/vite-plugin"],
 				svelte: ["svelte", "@sveltejs/vite-plugin-svelte"],
 			}[adapter] ?? [];
 		write(
@@ -143,7 +143,7 @@ try {
 				dir,
 				"main.tsx",
 				common +
-					`import {render} from 'solid-js/web'; import {LottiePlayer} from 'tlottie/solid'; import 'tlottie/solid/style.css'; render(()=> <>{${sources}.map(src=><LottiePlayer ${props}/>)}</>,document.getElementById('app')!);`,
+					`import {render} from "@solidjs/web"; import {LottiePlayer} from 'tlottie/solid'; import 'tlottie/solid/style.css'; render(()=> <>{${sources}.map(src=><LottiePlayer ${props}/>)}</>,document.getElementById('app')!);`,
 			);
 		if (adapter === "vue") {
 			write(
@@ -239,7 +239,7 @@ try {
 		const plugin = {
 			react: ["@vitejs/plugin-react", "react"],
 			vue: ["@vitejs/plugin-vue", "vue"],
-			solid: ["vite-plugin-solid", "solid"],
+			solid: ["@solidjs/vite-plugin", "solid"],
 			svelte: ["@sveltejs/vite-plugin-svelte", "svelte"],
 		}[adapter];
 		const pluginImport = plugin

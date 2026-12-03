@@ -1,8 +1,8 @@
+import solid from "@solidjs/vite-plugin";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import react from "@vitejs/plugin-react";
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
 import { copyWasmToOutDirPlugin } from "../vite.shared.ts";
 
 // The demo imports the library straight from src/ (not the built dist/), so

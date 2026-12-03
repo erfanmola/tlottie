@@ -52,7 +52,12 @@
 			bottom: 0;
 			left: -60%;
 			width: 60%;
-			background: linear-gradient(90deg, transparent, rgba(128, 128, 128, 0.4), transparent);
+			background: linear-gradient(
+				90deg,
+				transparent,
+				rgba(128, 128, 128, 0.4),
+				transparent
+			);
 			animation: tlottie-shimmer-sweep 1.6s ease-in-out infinite;
 			will-change: transform;
 		}
